@@ -111,6 +111,4 @@ npx expo export --platform android
 
 Las pruebas del backend pueden requerir servicios y una base de datos local. Sigue las instrucciones de [`backend/README.md`](backend/README.md) y no uses datos de producción.
 
-## Preparación para publicar
 
-El directorio principal aún no está inicializado como repositorio Git. Además, `movil/` conserva su propio repositorio Git con cambios locales pendientes. Antes de agregar la aplicación móvil a un futuro repositorio monolítico, decide cómo integrar ese historial; no borres su carpeta `.git` ni descartes esos cambios sin respaldarlos.
