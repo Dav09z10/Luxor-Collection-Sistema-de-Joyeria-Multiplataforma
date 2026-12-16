@@ -1,0 +1,12 @@
+<!-- Plantilla de correo que Notificador completa al comunicar cambios del estado KYC. -->
+<div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-top: 4px solid #0056b3;">
+    <div style="padding: 20px;">
+        <h2 style="color: #1a1a1a;">Estado de tu Verificación de Identidad (KYC)</h2>
+        <p>Hola <strong>{{nombre_cliente}}</strong>,</p>
+        <p>El estado de tu verificación de identidad para la compra segura de la orden <strong>#{{orden_id}}</strong> ha sido actualizado a:</p>
+        
+        <h3 class="estado-color-dinamico">{{estado_kyc}}</h3>
+        
+        <p>{{mensaje_adicional}}</p>
+    </div>
+</div>

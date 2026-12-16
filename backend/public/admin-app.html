@@ -1,0 +1,1166 @@
+<!-- Interfaz administrativa heredada servida directamente desde backend/public. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxorCollection - Panel Administrativo</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: radial-gradient(circle at 20% 20%, #2a1e08 0%, #120f08 38%, #080808 100%);
+            color: #fff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .navbar {
+            background: linear-gradient(90deg, #1b1509 0%, #2f2209 100%);
+            border-bottom: 3px solid #d4af37;
+        }
+        .sidebar {
+            background: #1b150c;
+            min-height: 100vh;
+            border-right: 2px solid #d4af37;
+        }
+        .sidebar a {
+            color: #bbb;
+            transition: all 0.3s;
+            border-left: 3px solid transparent;
+            padding-left: 20px;
+        }
+        .sidebar a:hover,
+        .sidebar a.active {
+            color: #fff;
+            background: rgba(212, 175, 55, 0.12);
+            border-left-color: #d4af37;
+        }
+        .content {
+            background: #12100b;
+            border-radius: 10px;
+            padding: 30px;
+            margin: 20px 0;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+        }
+        .content h2 {
+            color: #f2d47a;
+        }
+        .dashboard-chart-card {
+            background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(18,14,8,0.95));
+            border: 1px solid rgba(212,175,55,0.28);
+            border-radius: 18px;
+            padding: 22px;
+            margin-top: 24px;
+        }
+        .dashboard-chart-card canvas {
+            width: 100% !important;
+            height: 320px !important;
+        }
+        .dashboard-chart-card .chart-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 12px;
+            color: #fff;
+        }
+        .dashboard-chart-card .chart-header small {
+            color: #d4af37;
+        }
+        .card {
+            background: #18140c;
+            border: 1px solid #d4af37;
+            border-radius: 10px;
+        }
+        .card-body {
+            color: #f5f0e6;
+        }
+        .card-body p,
+        .card-body small {
+            color: #f5f0e6;
+        }
+        .text-muted {
+            color: #d4af37 !important;
+            opacity: 0.85 !important;
+        }
+        .card-title {
+            color: #d4af37;
+            font-weight: bold;
+        }
+        .btn-primary {
+            background: #d4af37;
+            color: #1e1809;
+            border: none;
+        }
+        .btn-primary:hover {
+            background: #c29f2f;
+            color: #1e1809;
+        }
+        .badge-success {
+            background: #10b981;
+        }
+        .badge-danger {
+            background: #ef4444;
+        }
+        .badge-warning {
+            background: #f59e0b;
+        }
+        .stat-box {
+            background: linear-gradient(135deg, #d4af37 0%, #9e7a1d 100%);
+            border-radius: 10px;
+            padding: 20px;
+            text-align: center;
+            color: #231a07;
+        }
+        .stat-number {
+            font-size: 2.5em;
+            font-weight: bold;
+        }
+        .stat-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+        .alert-custom {
+            background: #2d2412;
+            border-left: 4px solid #d4af37;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark">
+        <div class="container-fluid">
+            <a class="navbar-brand fw-bold" href="#">
+                <i class="fas fa-crown"></i> LuxorCollection
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <span class="nav-link">
+                            <i class="fas fa-user"></i> <span id="usuario">Admin</span>
+                        </span>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="logout()">
+                            <i class="fas fa-sign-out-alt"></i> Salir
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid">
+        <div class="row">
+            <!-- Sidebar -->
+            <nav class="col-md-2 sidebar py-4 sticky-top">
+                <div class="nav flex-column nav-pills">
+                    <a class="nav-link active mb-2" href="#" onclick="showTab('dashboard')">
+                        <i class="fas fa-chart-pie"></i> Dashboard
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('productos')">
+                        <i class="fas fa-box"></i> Productos
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('precios')">
+                        <i class="fas fa-tag"></i> Precios
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('alertas')">
+                        <i class="fas fa-bell"></i> Alertas
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('kyc')">
+                        <i class="fas fa-id-card"></i> KYC
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('reportes')">
+                        <i class="fas fa-file-chart-line"></i> Reportes
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('conciliacion')">
+                        <i class="fas fa-exchange-alt"></i> Conciliación
+                    </a>
+                    <a class="nav-link mb-2" href="#" onclick="showTab('cod')">
+                        <i class="fas fa-truck"></i> COD
+                    </a>
+                </div>
+            </nav>
+
+            <!-- Main Content -->
+            <main class="col-md-10 ms-sm-auto px-md-4">
+                <!-- Dashboard Tab -->
+                <div id="dashboard" class="tab-content">
+                    <div class="content">
+                        <h2><i class="fas fa-chart-pie"></i> Dashboard General</h2>
+                        <div class="loading" id="loading-dashboard">
+                            <div class="spinner-border text-warning" role="status"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="dashboard-content" style="display:none;">
+                            <div class="row mt-4">
+                                <div class="col-md-3">
+                                    <div class="stat-box">
+                                        <div class="stat-number" id="total-productos">--</div>
+                                        <div class="stat-label">Productos</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-box">
+                                        <div class="stat-number" id="total-ordenes">--</div>
+                                        <div class="stat-label">Órdenes</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-box">
+                                        <div class="stat-number" id="alertas-pendientes">--</div>
+                                        <div class="stat-label">Alertas</div>
+                                    </div>
+                                </div>
+                                <div class="col-md-3">
+                                    <div class="stat-box">
+                                        <div class="stat-number" id="kyc-pendientes">--</div>
+                                        <div class="stat-label">KYC Pendientes</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-12">
+                                    <div class="dashboard-chart-card">
+                                        <div class="chart-header">
+                                            <div>
+                                                <h5 class="card-title mb-0">Resumen interactivo</h5>
+                                                <small>Pasa el mouse sobre las barras para ver datos.</small>
+                                            </div>
+                                            <div id="dashboard-ganancias">Ganancias: --</div>
+                                        </div>
+                                        <canvas id="dashboard-chart"></canvas>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row mt-4">
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Cotización Actual</h5>
+                                            <p><strong>TRM:</strong> $<span id="cotizacion-trm">--</span></p>
+                                            <p><strong>Oro/gramo:</strong> $<span id="cotizacion-oro">--</span></p>
+                                            <p><small class="text-muted">Fuentes: <span id="cotizacion-fuentes">--</span></small></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="card">
+                                        <div class="card-body">
+                                            <h5 class="card-title">Estado del Sistema</h5>
+                                            <p><strong>Estado:</strong> <span class="badge badge-success">Operativo</span></p>
+                                            <p><strong>Base de Datos:</strong> <span class="badge badge-success">Conectada</span></p>
+                                            <p><strong>API:</strong> <span class="badge badge-success">Disponible</span></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Productos Tab -->
+                <div id="productos" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-box"></i> Gestión de Productos</h2>
+                        <button class="btn btn-primary mb-3" onclick="nuevoProducto()">
+                            <i class="fas fa-plus"></i> Nuevo Producto
+                        </button>
+                        <div class="loading" id="loading-productos">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="productos-content" style="display:none;">
+                            <table class="table table-dark table-striped" id="tabla-productos">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>SKU</th>
+                                        <th>Nombre</th>
+                                        <th>Material</th>
+                                        <th>Precio</th>
+                                        <th>Stock</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-productos">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Precios Tab -->
+                <div id="precios" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-tag"></i> Gestión de Precios</h2>
+                        <div class="loading" id="loading-precios">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="precios-content" style="display:none;">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <button class="btn btn-primary" onclick="actualizarPrecios()">
+                                    <i class="fas fa-sync"></i> Actualizar precios ahora
+                                </button>
+                                <small id="precios-fecha" class="text-muted">Última actualización: --</small>
+                            </div>
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Producto</th>
+                                        <th>Precio Nuevo</th>
+                                        <th>Cambio</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-precios">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Alertas Tab -->
+                <div id="alertas" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-bell"></i> Alertas del Sistema</h2>
+                        <div class="loading" id="loading-alertas">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="alertas-content" style="display:none;">
+                            <div id="alertas-list">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- KYC Tab -->
+                <div id="kyc" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-id-card"></i> Gestión KYC</h2>
+                        <div class="loading" id="loading-kyc">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="kyc-content" style="display:none;">
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Solicitud ID</th>
+                                        <th>Usuario ID</th>
+                                        <th>Documento</th>
+                                        <th>Monto</th>
+                                        <th>Estado</th>
+                                        <th>Documento</th>
+                                        <th>Acciones</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-kyc">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reportes Tab -->
+                <div id="reportes" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-file-chart-line"></i> Reportes</h2>
+                        <div class="loading" id="loading-reportes">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="reportes-content" style="display:none;">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <button class="btn btn-info mb-3" onclick="cargarReportesRentabilidad()">
+                                        <i class="fas fa-sync"></i> Actualizar Reportes
+                                    </button>
+                                </div>
+                            </div>
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Categoría</th>
+                                        <th>Rentabilidad</th>
+                                        <th>Margen %</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-reportes">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Conciliación Tab -->
+                <div id="conciliacion" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-exchange-alt"></i> Conciliación de Pagos (Mensual)</h2>
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <input type="month" class="form-control" id="mes-conciliacion" value="">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-info" onclick="cargarConciliacion()">
+                                    <i class="fas fa-search"></i> Buscar
+                                </button>
+                            </div>
+                        </div>
+                        <div class="loading" id="loading-conciliacion">
+                            <div class="spinner-border text-warning"></div>
+                            <p>Cargando...</p>
+                        </div>
+                        <div id="conciliacion-content" style="display:none;">
+                            <table class="table table-dark table-striped">
+                                <thead>
+                                    <tr>
+                                        <th>Fecha</th>
+                                        <th>Total Registros</th>
+                                        <th>Correctos</th>
+                                        <th>Con Discrepancia</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tbody-conciliacion">
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- COD Tab -->
+                <div id="cod" class="tab-content" style="display:none;">
+                    <div class="content">
+                        <h2><i class="fas fa-truck"></i> Validación de COD</h2>
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="ciudad-cod" placeholder="Ingrese ciudad...">
+                            </div>
+                            <div class="col-md-2">
+                                <button class="btn btn-primary" onclick="validarCOD()">
+                                    <i class="fas fa-check"></i> Validar
+                                </button>
+                            </div>
+                        </div>
+                        <div id="cod-result" style="display:none;">
+                            <div class="alert alert-success">
+                                <p><strong>Ciudad:</strong> <span id="cod-ciudad">--</span></p>
+                                <p><strong>Disponible:</strong> <span id="cod-disponible">--</span></p>
+                                <p><strong>Costo:</strong> $<span id="cod-costo">--</span></p>
+                                <p><strong>Tiempo:</strong> <span id="cod-tiempo">--</span>ms</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <!-- Modal Producto -->
+    <div class="modal fade" id="productoModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: #16213e;">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="productoModalTitle">Nuevo Producto</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="formProducto">
+                        <input type="hidden" id="productId" value="">
+                        <div class="mb-3">
+                            <label class="form-label">SKU</label>
+                            <input type="text" class="form-control" id="sku" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Nombre</label>
+                            <input type="text" class="form-control" id="nombre" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Material</label>
+                            <select class="form-select" id="material" required>
+                                <option value="">Seleccione...</option>
+                                <option value="Oro">Oro</option>
+                                <option value="Plata">Plata</option>
+                                <option value="Platino">Platino</option>
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Precio</label>
+                            <input type="number" class="form-control" id="precio" step="0.01" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Stock</label>
+                            <input type="number" class="form-control" id="stock" min="0" value="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="guardarProducto()">Guardar</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000/api/index.php';
+        const AUTO_REFRESH_MS = 30 * 60 * 1000; // 30 minutos
+        const PRECIO_UPDATE_MS = 6 * 60 * 60 * 1000; // 6 horas
+        let autoRefreshTimer = null;
+        let precioUpdateTimer = null;
+        let dashboardChart = null;
+
+        function renderDashboardChart(resumen) {
+            const ctx = document.getElementById('dashboard-chart');
+            if (!ctx) return;
+            const labels = ['Productos', 'Órdenes', 'Alertas', 'KYC'];
+            const values = [
+                resumen.productos ?? 0,
+                resumen.ordenes ?? 0,
+                resumen.alertas_pendientes ?? 0,
+                resumen.kyc_pendientes ?? 0,
+            ];
+
+            if (dashboardChart) {
+                dashboardChart.destroy();
+            }
+
+            dashboardChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Resumen',
+                        data: values,
+                        backgroundColor: ['#d4af37', '#10b981', '#f59e0b', '#ef4444'],
+                        borderColor: '#fff',
+                        borderWidth: 1,
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        tooltip: {
+                            backgroundColor: '#1b1509',
+                            titleColor: '#fff',
+                            bodyColor: '#fff',
+                            borderColor: '#d4af37',
+                            borderWidth: 1,
+                        },
+                        legend: {
+                            display: false,
+                        }
+                    },
+                    scales: {
+                        x: {
+                            ticks: { color: '#f5f0e6' },
+                            grid: { display: false },
+                        },
+                        y: {
+                            beginAtZero: true,
+                            ticks: { color: '#f5f0e6' },
+                            grid: { color: 'rgba(212,175,55,0.15)' },
+                        }
+                    }
+                }
+            });
+        }
+
+        function showTab(tabName) {
+            // Hide all tabs
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.nav-link').forEach(link => link.classList.remove('active'));
+
+            // Show selected tab
+            document.getElementById(tabName).style.display = 'block';
+            event.target.classList.add('active');
+
+            // Load content
+            switch(tabName) {
+                case 'dashboard':
+                    cargarDashboard();
+                    break;
+                case 'productos':
+                    cargarProductos();
+                    break;
+                case 'precios':
+                    cargarPrecios();
+                    break;
+                case 'alertas':
+                    cargarAlertas();
+                    break;
+                case 'kyc':
+                    cargarKYC();
+                    break;
+                case 'reportes':
+                    cargarReportesRentabilidad();
+                    break;
+                case 'conciliacion':
+                    cargarConciliacion();
+                    break;
+            }
+        }
+
+        async function llamarAPI(action, metodo = 'GET', data = null) {
+            try {
+                const opciones = {
+                    method: metodo,
+                    headers: {
+                        'Content-Type': 'application/json',
+                    }
+                };
+                if (data) opciones.body = JSON.stringify(data);
+
+                const response = await fetch(`${API_BASE}?action=${action}`, opciones);
+                const payload = await response.json();
+
+                if (!response.ok) {
+                    return {
+                        ok: false,
+                        error: payload.error || `HTTP ${response.status}`,
+                        detalle: payload.detalle || null,
+                    };
+                }
+
+                return payload;
+            } catch (error) {
+                console.error('Error:', error);
+                return { ok: false, error: error.message };
+            }
+        }
+
+        function mostrarError(containerId, mensaje) {
+            const container = document.getElementById(containerId);
+            if (!container) {
+                alert(mensaje);
+                return;
+            }
+            container.style.display = 'block';
+            container.innerHTML = `<div class="alert alert-danger">${mensaje}</div>`;
+        }
+
+        async function cargarDashboard() {
+            document.getElementById('loading-dashboard').style.display = 'block';
+            document.getElementById('dashboard-content').style.display = 'none';
+
+            const data = await llamarAPI('health');
+            if (data.ok) {
+                document.getElementById('total-productos').textContent = data.resumen.productos;
+                document.getElementById('total-ordenes').textContent = data.resumen.ordenes;
+                document.getElementById('alertas-pendientes').textContent = data.resumen.alertas_pendientes;
+                document.getElementById('kyc-pendientes').textContent = data.resumen.kyc_pendientes;
+                document.getElementById('cotizacion-trm').textContent = data.cotizacion.trm;
+                document.getElementById('cotizacion-oro').textContent = data.cotizacion.precio_oro_gramo;
+                document.getElementById('cotizacion-fuentes').textContent = `${data.cotizacion.fuente_trm.split('/').pop()} / ${data.cotizacion.fuente_oro.split('/').pop()}`;
+                document.getElementById('dashboard-ganancias').textContent = data.resumen.ganancias ? `Ganancias: $${Number(data.resumen.ganancias).toLocaleString()}` : 'Ganancias estimadas: sin datos';
+
+                document.getElementById('loading-dashboard').style.display = 'none';
+                document.getElementById('dashboard-content').style.display = 'block';
+                renderDashboardChart(data.resumen);
+                
+                // Actualiza precios al cargar el dashboard, sin programar repetición cada 6 horas
+                actualizarPreciosAuto();
+            } else {
+                document.getElementById('loading-dashboard').style.display = 'none';
+                mostrarError('dashboard-content', data.error || 'No se pudo cargar el dashboard');
+            }
+        }
+
+        async function actualizarPreciosAuto() {
+            // Actualizar precios sin mostrar alertas (silencioso)
+            const response = await llamarAPI('precios/actualizar', 'POST');
+            if (response.ok && document.getElementById('precios-fecha')) {
+                document.getElementById('precios-fecha').textContent = 'Última actualización: ' + new Date().toLocaleString();
+            }
+        }
+
+        async function cargarProductos() {
+            document.getElementById('loading-productos').style.display = 'block';
+            document.getElementById('productos-content').style.display = 'none';
+
+            const data = await llamarAPI('productos');
+            if (data.ok && data.data.length > 0) {
+                const tbody = document.getElementById('tbody-productos');
+                tbody.innerHTML = '';
+                data.data.forEach(p => {
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${p.id}</td>
+                            <td>${p.sku}</td>
+                            <td>${p.nombre}</td>
+                            <td><span class="badge badge-warning">${p.material}</span></td>
+                            <td>$${p.precio.toLocaleString()}</td>
+                            <td>${p.stock}</td>
+                            <td>
+                                <button class="btn btn-sm btn-info" onclick="editarProducto(${p.id}, '${p.sku}', '${p.nombre}', '${p.material}', ${p.precio}, ${p.stock})">Editar</button>
+                                <button class="btn btn-sm btn-danger ms-2" onclick="eliminarProducto(${p.id})">Eliminar</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                document.getElementById('loading-productos').style.display = 'none';
+                document.getElementById('productos-content').style.display = 'block';
+            } else {
+                document.getElementById('loading-productos').style.display = 'none';
+                mostrarError('productos-content', data.error || 'No hay productos disponibles');
+            }
+        }
+
+        async function actualizarPrecios() {
+            const response = await llamarAPI('precios/actualizar', 'POST');
+            if (response.ok) {
+                const fecha = new Date().toLocaleString();
+                document.getElementById('precios-fecha').textContent = 'Última actualización: ' + fecha;
+                const tbody = document.getElementById('tbody-precios');
+                tbody.innerHTML = '';
+                response.detalle.forEach(p => {
+                    const cambio = p.precio_anterior > 0 ? ((p.precio_nuevo - p.precio_anterior) / p.precio_anterior * 100).toFixed(2) : '0.00';
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${p.nombre}</td>
+                            <td>$${p.precio_nuevo.toLocaleString()}</td>
+                            <td>${cambio >= 0 ? '↑' : '↓'} ${Math.abs(cambio)}%</td>
+                        </tr>
+                    `;
+                });
+                document.getElementById('precios-content').style.display = 'block';
+                alert('Precios actualizados correctamente');
+            } else {
+                alert(response.error || 'No se pudieron actualizar los precios');
+            }
+        }
+
+        async function cargarPrecios() {
+            document.getElementById('loading-precios').style.display = 'block';
+            const data = await llamarAPI('precios/estado&auto=true');
+            if (data.ok) {
+                document.getElementById('loading-precios').style.display = 'none';
+                document.getElementById('precios-content').style.display = 'block';
+                
+                if (data.actualizacion && data.actualizacion.detalle) {
+                    const fecha = new Date().toLocaleString();
+                    document.getElementById('precios-fecha').textContent = 'Última actualización: ' + fecha;
+                    const tbody = document.getElementById('tbody-precios');
+                    tbody.innerHTML = '';
+                    data.actualizacion.detalle.forEach(p => {
+                        const cambio = p.precio_anterior > 0 ? ((p.precio_nuevo - p.precio_anterior) / p.precio_anterior * 100).toFixed(2) : '0.00';
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${p.nombre}</td>
+                                <td>$${p.precio_nuevo.toLocaleString()}</td>
+                                <td>${cambio >= 0 ? '↑' : '↓'} ${Math.abs(cambio)}%</td>
+                            </tr>
+                        `;
+                    });
+                }
+            } else {
+                document.getElementById('loading-precios').style.display = 'none';
+                mostrarError('precios-content', data.error || 'No se pudo cargar precios');
+            }
+        }
+
+        async function cargarAlertas() {
+            document.getElementById('loading-alertas').style.display = 'block';
+            const data = await llamarAPI('alertas');
+            if (data.ok) {
+                const lista = document.getElementById('alertas-list');
+                lista.innerHTML = '';
+                data.data.forEach(a => {
+                    const tipoClass = a.tipo === 'stock_critico' ? 'badge bg-danger' : a.tipo === 'discrepancia_recaudo' ? 'badge bg-info' : 'badge bg-warning';
+                    const estadoClass = a.leida ? 'badge bg-success' : 'badge bg-danger';
+                    lista.innerHTML += `
+                        <div class="alert alert-custom mb-2">
+                            <div class="d-flex justify-content-between align-items-start">
+                                <div>
+                                    <h5>${a.titulo}</h5>
+                                    <p>${a.descripcion}</p>
+                                    <small class="text-muted">${new Date(a.creado_en).toLocaleString()}</small>
+                                </div>
+                                <div class="text-end">
+                                    <span class="${tipoClass}">${a.tipo}</span>
+                                    <span class="${estadoClass} ms-2">${a.leida ? 'Leída' : 'Nueva'}</span>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                });
+                document.getElementById('loading-alertas').style.display = 'none';
+                document.getElementById('alertas-content').style.display = 'block';
+            } else {
+                document.getElementById('loading-alertas').style.display = 'none';
+                mostrarError('alertas-content', data.error || 'No se pudieron cargar las alertas');
+            }
+        }
+
+        function verDocumentoKYC(rutaDocumento, kycId) {
+            // Crear modal para ver documento
+            const modalHTML = `
+                <div class="modal fade" id="docModal" tabindex="-1">
+                    <div class="modal-dialog modal-lg">
+                        <div class="modal-content" style="background: #16213e;">
+                            <div class="modal-header">
+                                <h5 class="modal-title">Documento KYC - Solicitud #${kycId}</h5>
+                                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                            </div>
+                            <div class="modal-body" style="text-align: center;">
+                                <img src="${rutaDocumento}" style="max-width: 100%; max-height: 600px; border-radius: 5px;">
+                                <p style="margin-top: 10px; text-align: left;">
+                                    <strong>Ruta:</strong> ${rutaDocumento}
+                                </p>
+                            </div>
+                            <div class="modal-footer">
+                                <a href="${rutaDocumento}" download class="btn btn-primary">Descargar</a>
+                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            
+            // Remover modal anterior si existe
+            const oldModal = document.getElementById('docModal');
+            if (oldModal) oldModal.remove();
+            
+            document.body.insertAdjacentHTML('beforeend', modalHTML);
+            const modal = new bootstrap.Modal(document.getElementById('docModal'));
+            modal.show();
+        }
+
+        async function aprobarKYC(kycId) {
+            if (confirm('¿Deseas aprobar este KYC?')) {
+                try {
+                    const response = await llamarAPI('kyc/actualizar-estado', 'POST', {
+                        solicitud_id: kycId,
+                        estado: 'aprobado',
+                        razon: 'Aprobado por administrador'
+                    });
+                    if (response.ok) {
+                        alert('KYC aprobado correctamente');
+                        cargarKYC();
+                    } else {
+                        alert('Error: ' + (response.error || 'No se pudo aprobar'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error al aprobar KYC');
+                }
+            }
+        }
+
+        async function rechazarKYC(kycId) {
+            const razon = prompt('¿Razón del rechazo?', 'Documento ilegible o incompleto');
+            if (razon === null) return;
+            
+            try {
+                const response = await llamarAPI('kyc/actualizar-estado', 'POST', {
+                    solicitud_id: kycId,
+                    estado: 'rechazado',
+                    razon: razon
+                });
+                if (response.ok) {
+                    alert('KYC rechazado correctamente');
+                    cargarKYC();
+                } else {
+                    alert('Error: ' + (response.error || 'No se pudo rechazar'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al rechazar KYC');
+            }
+        }
+
+        async function cargarKYC() {
+            document.getElementById('loading-kyc').style.display = 'block';
+            document.getElementById('kyc-content').style.display = 'none';
+            
+            const data = await llamarAPI('kyc/listar');
+            if (data.ok && data.data) {
+                const tbody = document.getElementById('tbody-kyc');
+                tbody.innerHTML = '';
+                
+                if (data.data.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted">No hay solicitudes KYC pendientes</td></tr>';
+                    document.getElementById('loading-kyc').style.display = 'none';
+                    document.getElementById('kyc-content').style.display = 'block';
+                    return;
+                }
+                
+                data.data.forEach(k => {
+                    const docBtn = k.documento_ruta ? 
+                        `<button class="btn btn-sm btn-warning" onclick="verDocumentoKYC('${k.documento_ruta}', ${k.id})">Ver Doc</button>` 
+                        : '<span class="badge bg-secondary">Sin doc</span>';
+                    
+                    tbody.innerHTML += `
+                        <tr>
+                            <td>${k.id}</td>
+                            <td>${k.usuario_id}</td>
+                            <td>${k.numero_documento || 'N/A'}</td>
+                            <td>$${Number(k.monto_declarado).toLocaleString()}</td>
+                            <td><span class="badge badge-${k.estado === 'aprobado' ? 'success' : k.estado === 'rechazado' ? 'danger' : 'warning'}">${k.estado}</span></td>
+                            <td>${docBtn}</td>
+                            <td>
+                                ${k.estado === 'documento_subido' || k.estado === 'en_revision' ? `
+                                    <button class="btn btn-sm btn-success" onclick="aprobarKYC(${k.id})">Aprobar</button>
+                                    <button class="btn btn-sm btn-danger ms-1" onclick="rechazarKYC(${k.id})">Rechazar</button>
+                                ` : '<span class="badge bg-secondary">Procesado</span>'}
+                            </td>
+                        </tr>
+                    `;
+                });
+                
+                document.getElementById('loading-kyc').style.display = 'none';
+                document.getElementById('kyc-content').style.display = 'block';
+            } else {
+                document.getElementById('loading-kyc').style.display = 'none';
+                mostrarError('kyc-content', data.error || 'No se pudieron cargar las solicitudes KYC');
+            }
+        }
+
+        async function cargarReportesRentabilidad() {
+            document.getElementById('loading-reportes').style.display = 'block';
+            const data = await llamarAPI('reportes/rentabilidad');
+            if (data.ok) {
+                const tbody = document.getElementById('tbody-reportes');
+                tbody.innerHTML = '';
+                if (Array.isArray(data.data) && data.data.length > 0) {
+                    data.data.forEach(r => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${r.categoria}</td>
+                                <td>$${Number(r.rentabilidad).toLocaleString()}</td>
+                                <td>${(r.margen * 100).toFixed(1)}%</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="3" class="text-center text-muted">Sin reportes disponibles</td></tr>';
+                }
+                document.getElementById('loading-reportes').style.display = 'none';
+                document.getElementById('reportes-content').style.display = 'block';
+            } else {
+                document.getElementById('loading-reportes').style.display = 'none';
+                mostrarError('reportes-content', data.error || 'No se pudieron cargar los reportes');
+            }
+        }
+
+        async function cargarConciliacion() {
+            document.getElementById('loading-conciliacion').style.display = 'block';
+            const mes = document.getElementById('mes-conciliacion').value || new Date().toISOString().slice(0, 7);
+            const data = await llamarAPI(`conciliacion/reporte&mes=${mes}`);
+            if (data.ok) {
+                const tbody = document.getElementById('tbody-conciliacion');
+                tbody.innerHTML = '';
+                if (Array.isArray(data.data) && data.data.length > 0) {
+                    data.data.forEach(c => {
+                        tbody.innerHTML += `
+                            <tr>
+                                <td>${c.fecha}</td>
+                                <td>${c.total_registros}</td>
+                                <td>${c.total_correctos}</td>
+                                <td>${c.total_con_discrepancia}</td>
+                            </tr>
+                        `;
+                    });
+                } else {
+                    tbody.innerHTML = '<tr><td colspan="4" class="text-center text-muted">Sin datos para este mes</td></tr>';
+                }
+                document.getElementById('loading-conciliacion').style.display = 'none';
+                document.getElementById('conciliacion-content').style.display = 'block';
+            } else {
+                document.getElementById('loading-conciliacion').style.display = 'none';
+                mostrarError('conciliacion-content', data.error || 'No se pudo cargar conciliación');
+            }
+        }
+
+        async function validarCOD() {
+            const ciudad = document.getElementById('ciudad-cod').value;
+            if (!ciudad) {
+                alert('Ingrese una ciudad');
+                return;
+            }
+            const data = await llamarAPI('validaciones/cod', 'POST', { ciudad });
+            if (data.ok) {
+                document.getElementById('cod-ciudad').textContent = data.ciudad;
+                document.getElementById('cod-disponible').textContent = data.disponible ? 'Sí' : 'No';
+                document.getElementById('cod-costo').textContent = data.costo;
+                document.getElementById('cod-tiempo').textContent = data.tiempo_ms || '0';
+                document.getElementById('cod-result').style.display = 'block';
+            } else {
+                alert(data.error || 'No se pudo validar COD');
+            }
+        }
+
+        async function revisarKYC(solicitudId, estado) {
+            let razon = '';
+            if (estado === 'rechazado') {
+                razon = prompt('Razón del rechazo:') || 'Documento no cumple validación';
+            }
+
+            const data = await llamarAPI('kyc/actualizar-estado', 'POST', {
+                solicitud_id: solicitudId,
+                estado,
+                razon,
+                admin_id: 1,
+            });
+
+            if (data.ok) {
+                alert(`KYC ${estado} correctamente. Correo enviado al cliente.`);
+                cargarKYC();
+                cargarAlertas();
+                cargarDashboard();
+            } else {
+                alert(data.error || 'No se pudo actualizar KYC');
+            }
+        }
+
+        function logout() {
+            if (confirm('¿Está seguro de que desea salir?')) {
+                window.location.href = '/';
+            }
+        }
+
+        function iniciarAutoRefresh() {
+            if (autoRefreshTimer) {
+                clearInterval(autoRefreshTimer);
+            }
+
+            autoRefreshTimer = setInterval(() => {
+                const dashboardVisible = document.getElementById('dashboard').style.display !== 'none';
+                const alertasVisible = document.getElementById('alertas').style.display !== 'none';
+                const kycVisible = document.getElementById('kyc').style.display !== 'none';
+                const reportesVisible = document.getElementById('reportes').style.display !== 'none';
+                const preciosVisible = document.getElementById('precios').style.display !== 'none';
+
+                if (dashboardVisible) {
+                    cargarDashboard();
+                    cargarPrecios();
+                }
+                if (alertasVisible) {
+                    cargarAlertas();
+                }
+                if (kycVisible) {
+                    cargarKYC();
+                }
+                if (reportesVisible) {
+                    cargarReportesRentabilidad();
+                }
+                if (preciosVisible) {
+                    cargarPrecios();
+                }
+            }, AUTO_REFRESH_MS);
+        }
+
+        async function guardarProducto() {
+            const productId = document.getElementById('productId').value;
+            const sku = document.getElementById('sku').value.trim();
+            const nombre = document.getElementById('nombre').value.trim();
+            const material = document.getElementById('material').value;
+            const precio = parseFloat(document.getElementById('precio').value);
+            const stock = parseInt(document.getElementById('stock').value) || 0;
+
+            if (!sku || !nombre || !material || isNaN(precio) || precio <= 0) {
+                alert('Por favor complete todos los campos correctamente');
+                return;
+            }
+
+            try {
+                let response;
+                if (productId) {
+                    // Actualizar producto existente
+                    response = await llamarAPI(`productos/actualizar`, 'POST', {
+                        id: parseInt(productId),
+                        sku,
+                        nombre,
+                        material,
+                        precio,
+                        stock
+                    });
+                } else {
+                    // Crear nuevo producto
+                    response = await llamarAPI('productos', 'POST', {
+                        sku,
+                        nombre,
+                        material,
+                        precio,
+                        stock
+                    });
+                }
+
+                if (response.ok) {
+                    alert(productId ? 'Producto actualizado exitosamente' : 'Producto guardado exitosamente');
+                    bootstrap.Modal.getInstance(document.getElementById('productoModal')).hide();
+                    cargarProductos(); // Recargar la lista de productos
+                } else {
+                    alert('Error al guardar producto: ' + (response.error || 'Error desconocido'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al guardar producto');
+            }
+        }
+
+        function editarProducto(id, sku, nombre, material, precio, stock = 0) {
+            document.getElementById('productId').value = id;
+            document.getElementById('sku').value = sku;
+            document.getElementById('nombre').value = nombre;
+            document.getElementById('material').value = material;
+            document.getElementById('precio').value = precio;
+            document.getElementById('stock').value = stock || 0;
+            document.getElementById('productoModalTitle').textContent = 'Editar Producto';
+            const modal = new bootstrap.Modal(document.getElementById('productoModal'));
+            modal.show();
+        }
+
+        function nuevoProducto() {
+            document.getElementById('productId').value = '';
+            document.getElementById('sku').value = '';
+            document.getElementById('nombre').value = '';
+            document.getElementById('material').value = '';
+            document.getElementById('precio').value = '';
+            document.getElementById('stock').value = '0';
+            document.getElementById('productoModalTitle').textContent = 'Nuevo Producto';
+            const modal = new bootstrap.Modal(document.getElementById('productoModal'));
+            modal.show();
+        }
+
+        async function eliminarProducto(id) {
+            if (confirm('¿Estás seguro de que quieres eliminar este producto?')) {
+                try {
+                    const response = await llamarAPI(`productos/eliminar`, 'POST', { id });
+                    if (response.ok) {
+                        alert('Producto eliminado exitosamente');
+                        cargarProductos();
+                    } else {
+                        alert('Error al eliminar producto: ' + (response.error || 'Error desconocido'));
+                    }
+                } catch (error) {
+                    console.error('Error:', error);
+                    alert('Error al eliminar producto');
+                }
+            }
+        }
+
+        // Cargar dashboard al iniciar
+        window.addEventListener('load', () => {
+            const hoy = new Date();
+            document.getElementById('mes-conciliacion').value = hoy.toISOString().slice(0, 7);
+            cargarDashboard();
+            iniciarAutoRefresh();
+        });
+    </script>
+</body>
+</html>

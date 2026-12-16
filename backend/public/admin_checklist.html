@@ -1,0 +1,105 @@
+<!-- Panel heredado de inspección de órdenes; consume las rutas de logística del backend. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Panel de Inspección Dinámico - LuxorCollection</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f2f5; padding: 40px; }
+        .card { background: white; padding: 30px; border-radius: 12px; max-width: 500px; margin: auto; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #b8860b; border-bottom: 2px solid #b8860b; padding-bottom: 10px; }
+        select, textarea { width: 100%; padding: 10px; margin: 10px 0; border: 1px solid #ddd; border-radius: 6px; }
+        .item { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        button { width: 100%; padding: 14px; background: #b8860b; color: white; border: none; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        #mensaje { margin-top: 20px; text-align: center; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>Inspección de Calidad</h2>
+        
+        <label>Seleccionar Orden Pendiente:</label>
+        <select id="orden_id_select">
+            <option value="">Cargando órdenes...</option>
+        </select>
+
+        <form id="calidadForm">
+            <div class="item"><span>¿Broches operativos?</span> <input type="checkbox" name="broches"></div>
+            <div class="item"><span>¿Limpieza ultrasónica?</span> <input type="checkbox" name="limpieza"></div>
+            <div class="item"><span>¿Engaste verificado?</span> <input type="checkbox" name="engaste"></div>
+            <div class="item"><span>¿Empaque sellado?</span> <input type="checkbox" name="sellado"></div>
+            <textarea name="comentarios" placeholder="Notas de la inspección..."></textarea>
+            <button type="submit">Guardar y Validar Calidad</button>
+        </form>
+        <div id="mensaje"></div>
+    </div>
+
+    <script>
+        // Cargar órdenes al iniciar
+        window.onload = async () => {
+            const select = document.getElementById('orden_id_select');
+            try {
+                // CORRECCIÓN 1: Usar ruta relativa al directorio público
+                const res = await fetch('./api/logistica/listar_ordenes_pendientes.php');
+                const data = await res.json();
+                
+                if (data.success && data.ordenes.length > 0) {
+                    select.innerHTML = data.ordenes.map(o => 
+                        `<option value="${o.id}">Orden #${o.id} (${o.creado_en})</option>`
+                    ).join('');
+                } else {
+                    select.innerHTML = '<option value="">No hay órdenes pendientes</option>';
+                }
+            } catch (e) {
+                console.error("Error cargando órdenes:", e);
+                select.innerHTML = '<option value="">Error al cargar</option>';
+            }
+        };
+
+        document.getElementById('calidadForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const ordenId = document.getElementById('orden_id_select').value;
+            if (!ordenId) return alert("Seleccione una orden");
+
+            const formData = new FormData(e.target);
+            const payload = {
+                orden_id: parseInt(ordenId),
+                inspector_id: 1, // HT-195: Automático
+                items: {
+                    broches: formData.get('broches') === 'on',
+                    limpieza: formData.get('limpieza') === 'on',
+                    engaste: formData.get('engaste') === 'on',
+                    sellado: formData.get('sellado') === 'on'
+                },
+                comentarios: formData.get('comentarios')
+            };
+
+            try {
+                const response = await fetch('./api/logistica/checklist.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                const result = await response.json();
+                const statusDiv = document.getElementById('mensaje');
+                
+                if (result.success) {
+                    // 🟢 Muestra verde si aprobó (1), rojo si reprobó (0)
+                    const esAprobado = result.estado_final === "Aprobado";
+                    const color = esAprobado ? 'green' : 'red';
+                    
+                    statusDiv.innerHTML = `<span style="color:${color}; font-size: 1.1em;">Guardado: ${result.estado_final}</span>`;
+                    
+                    setTimeout(() => location.reload(), 2000); 
+                } else {
+                    alert("Error: " + result.error);
+                }
+            } catch(err) {
+                console.error("Error al enviar el checklist:", err);
+                alert("Error de comunicación con el servidor.");
+            }
+        };
+    </script>
+</body>
+</html>

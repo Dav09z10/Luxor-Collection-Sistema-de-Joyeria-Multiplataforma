@@ -1,0 +1,820 @@
+<!-- Interfaz de cliente heredada servida directamente; el sitio principal vigente está en React. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LuxorCollection - Cliente</title>
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --lux-bg-1: #0b0a08;
+            --lux-bg-2: #19150f;
+            --lux-card: #1f1a13;
+            --lux-accent: #d4af37;
+            --lux-accent-dark: #b8922e;
+            --lux-text: #f5f0e6;
+            --lux-muted: #b9a98c;
+        }
+        body {
+            background: radial-gradient(circle at top left, #15110c 0%, var(--lux-bg-1) 35%, var(--lux-bg-2) 100%);
+            color: var(--lux-text);
+            font-family: 'Manrope', sans-serif;
+            min-height: 100vh;
+        }
+        .login-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+        .login-card {
+            background: var(--lux-card);
+            border: 2px solid var(--lux-accent);
+            border-radius: 15px;
+            padding: 40px;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+        }
+        .login-card h1 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: var(--lux-accent);
+            font-weight: 700;
+            font-family: 'Playfair Display', serif;
+        }
+        .form-control {
+            background: #2a231b;
+            border: 1px solid var(--lux-accent);
+            color: var(--lux-text);
+            border-radius: 8px;
+        }
+        .form-control::placeholder {
+            color: var(--lux-muted);
+        }
+        .form-control:focus {
+            background: #2a231b;
+            color: var(--lux-text);
+            border-color: var(--lux-accent);
+            box-shadow: 0 0 0 0.2rem rgba(212, 175, 55, 0.25);
+        }
+        .btn-login {
+            background: linear-gradient(90deg, var(--lux-accent) 0%, var(--lux-accent-dark) 100%);
+            border: none;
+            color: white;
+            font-weight: bold;
+            padding: 12px;
+            border-radius: 8px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(212, 175, 55, 0.3);
+        }
+        .navbar {
+            background: linear-gradient(90deg, #2a231b 0%, #1a140f 100%);
+            border-bottom: 3px solid var(--lux-accent);
+            display: none;
+        }
+        .navbar.show {
+            display: block;
+        }
+        .client-container {
+            display: none;
+        }
+        .client-container.show {
+            display: block;
+        }
+        .card {
+            background: var(--lux-card);
+            border: 1px solid var(--lux-accent);
+            border-radius: 10px;
+        }
+        .card-title {
+            color: var(--lux-accent);
+            font-weight: bold;
+            font-family: 'Playfair Display', serif;
+        }
+        .product-card {
+            background: var(--lux-card);
+            border: 2px solid var(--lux-accent);
+            border-radius: 10px;
+            overflow: hidden;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+        .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(212, 175, 55, 0.3);
+        }
+        .product-image {
+            height: 200px;
+            background: linear-gradient(135deg, var(--lux-accent) 0%, var(--lux-accent-dark) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+        }
+        .product-info {
+            padding: 15px;
+        }
+        .product-name {
+            font-weight: bold;
+            color: #fff;
+            margin-bottom: 10px;
+        }
+        .product-price {
+            font-size: 1.5em;
+            color: var(--lux-accent);
+            font-weight: bold;
+        }
+        .btn-primary {
+            background: var(--lux-accent);
+            border: none;
+        }
+        .btn-primary:hover {
+            background: var(--lux-accent-dark);
+        }
+        .sidebar {
+            background: var(--lux-card);
+            border-right: 2px solid var(--lux-accent);
+            padding: 20px;
+        }
+        .sidebar a {
+            color: var(--lux-muted);
+            transition: all 0.3s;
+            display: block;
+            padding: 12px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .sidebar a:hover,
+        .sidebar a.active {
+            color: var(--lux-text);
+            background: rgba(212, 175, 55, 0.1);
+            border-left: 3px solid var(--lux-accent);
+        }
+        .cart-badge {
+            background: var(--lux-accent);
+            color: #fff;
+            border-radius: 999px;
+            padding: 2px 8px;
+            font-size: 0.8em;
+            margin-left: 6px;
+        }
+        .saldo-pill {
+            background: rgba(16, 185, 129, 0.15);
+            border: 1px solid #10b981;
+            padding: 4px 10px;
+            border-radius: 999px;
+            font-size: 0.85em;
+        }
+        .hero-banner {
+            background: linear-gradient(120deg, rgba(212, 175, 55, 0.15), rgba(31, 26, 19, 0.9));
+            border: 1px solid rgba(212, 175, 55, 0.4);
+            border-radius: 16px;
+            padding: 24px;
+            margin-bottom: 24px;
+        }
+        .hero-title {
+            font-family: 'Playfair Display', serif;
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+        .hero-subtitle {
+            color: var(--lux-muted);
+            margin-bottom: 0;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card">
+            <h1><i class="fas fa-crown"></i> LuxorCollection</h1>
+            <form onsubmit="handleLogin(event)">
+                <div class="mb-3">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-control" id="email" placeholder="tu@correo.com" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Contraseña</label>
+                    <input type="password" class="form-control" id="password" placeholder="Contraseña" required>
+                </div>
+                <button type="submit" class="btn-login">
+                    <i class="fas fa-sign-in-alt"></i> Ingresar
+                </button>
+            </form>
+            <div class="text-center mt-3">
+                <small class="text-muted">Demo: admin@luxor.com / password123</small>
+            </div>
+        </div>
+    </div>
+
+    <!-- Client App -->
+    <div id="clientApp" class="client-container">
+        <!-- Navbar -->
+        <nav class="navbar navbar-expand-lg navbar-dark show">
+            <div class="container-fluid">
+                <a class="navbar-brand fw-bold" href="#">
+                    <i class="fas fa-crown"></i> LuxorCollection
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto">
+                        <li class="nav-item">
+                            <span class="nav-link"><i class="fas fa-user"></i> <span id="userEmail">--</span></span>
+                        </li>
+                        <li class="nav-item">
+                            <span class="nav-link saldo-pill"><i class="fas fa-wallet"></i> $<span id="saldoCliente">0</span></span>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="abrirCarrito()">
+                                <i class="fas fa-shopping-cart"></i> Carrito
+                                <span class="cart-badge" id="cartCount">0</span>
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="#" onclick="handleLogout()">
+                                <i class="fas fa-sign-out-alt"></i> Salir
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+
+        <div class="container-fluid mt-4">
+            <div class="row">
+                <!-- Sidebar -->
+                <nav class="col-md-2 sidebar">
+                    <a href="#" onclick="showTab('productos')" class="nav-item active">
+                        <i class="fas fa-box"></i> Productos
+                    </a>
+                    <a href="#" onclick="showTab('ordenes')" class="nav-item">
+                        <i class="fas fa-shopping-cart"></i> Mis Órdenes
+                    </a>
+                    <a href="#" onclick="showTab('estado-kyc')" class="nav-item">
+                        <i class="fas fa-id-card"></i> Estado KYC
+                    </a>
+                    <a href="#" onclick="showTab('soporte')" class="nav-item">
+                        <i class="fas fa-life-ring"></i> Soporte
+                    </a>
+                </nav>
+
+                <!-- Main Content -->
+                <main class="col-md-10">
+                    <!-- Productos -->
+                    <div id="productos" class="tab-content">
+                        <div class="mb-4">
+                            <h2><i class="fas fa-box"></i> Catálogo de Productos</h2>
+                            <p class="text-muted">Explora nuestros productos de lujo</p>
+                        </div>
+
+                        <div class="hero-banner">
+                            <div class="hero-title">Colección Alta Joyería Luxor</div>
+                            <p class="hero-subtitle">Piezas exclusivas con certificación y garantía internacional.</p>
+                        </div>
+
+                        <div class="row mb-4">
+                            <div class="col-md-6">
+                                <input type="text" class="form-control" id="busquedaProducto" placeholder="Buscar por nombre o material..." oninput="aplicarFiltros()">
+                            </div>
+                            <div class="col-md-3">
+                                <select class="form-select" id="filtroMaterial" onchange="aplicarFiltros()">
+                                    <option value="">Todos los materiales</option>
+                                    <option value="oro">Oro</option>
+                                    <option value="plata">Plata</option>
+                                    <option value="platino">Platino</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <button class="btn btn-primary w-100" onclick="aplicarFiltros()">
+                                    <i class="fas fa-search"></i> Filtrar
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="row" id="productosGrid">
+                            <!-- Cargado por JS -->
+                        </div>
+                    </div>
+
+                    <!-- Órdenes -->
+                    <div id="ordenes" class="tab-content" style="display:none;">
+                        <h2><i class="fas fa-shopping-cart"></i> Mis Órdenes</h2>
+                        <table class="table table-dark table-striped mt-3">
+                            <thead>
+                                <tr>
+                                    <th>ID Orden</th>
+                                    <th>Fecha</th>
+                                    <th>Monto</th>
+                                    <th>Estado</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordenesTable">
+                                <tr><td colspan="5" class="text-center text-muted">Cargando...</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Estado KYC -->
+                    <div id="estado-kyc" class="tab-content" style="display:none;">
+                        <h2><i class="fas fa-id-card"></i> Estado de Verificación (KYC)</h2>
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <p><strong>Estado:</strong> <span class="badge badge-warning" id="kycStatus">--</span></p>
+                                <p><strong>Documentos:</strong> <span id="kycDocumentos">--</span></p>
+                                <p><strong>Última Actualización:</strong> <span id="kycFecha">--</span></p>
+                                <button class="btn btn-primary mt-3" onclick="subirDocumento()">
+                                    <i class="fas fa-upload"></i> Subir Documento
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Soporte -->
+                    <div id="soporte" class="tab-content" style="display:none;">
+                        <h2><i class="fas fa-life-ring"></i> Centro de Soporte</h2>
+                        <div class="card mt-3">
+                            <div class="card-body">
+                                <h5 class="card-title">Contacto</h5>
+                                <p>
+                                    <strong>Email:</strong> soporte@luxor.com<br>
+                                    <strong>Teléfono:</strong> +57 1 2345678<br>
+                                    <strong>Horario:</strong> Lunes a Viernes 8am - 6pm
+                                </p>
+                                <form class="mt-4">
+                                    <div class="mb-3">
+                                        <label class="form-label">Asunto</label>
+                                        <input type="text" class="form-control" placeholder="Tema de consulta">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">Mensaje</label>
+                                        <textarea class="form-control" rows="5" placeholder="Cuéntanos tu problema"></textarea>
+                                    </div>
+                                    <button type="submit" class="btn btn-primary">Enviar</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </main>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Carrito -->
+    <div class="modal fade" id="carritoModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content" style="background: #16213e;">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-shopping-cart"></i> Carrito</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="carritoContenido"></div>
+                    <div class="mt-3">
+                        <label class="form-label">Método de pago</label>
+                        <select class="form-select" id="metodoPago">
+                            <option value="tarjeta">Tarjeta</option>
+                            <option value="pse">PSE</option>
+                            <option value="cod">Contraentrega (COD)</option>
+                        </select>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <strong>Total:</strong>
+                        <strong>$<span id="carritoTotal">0</span></strong>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cerrar</button>
+                    <button type="button" class="btn btn-primary" onclick="simularPago()">Pagar ahora</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal KYC -->
+    <div class="modal fade" id="kycModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content" style="background: #16213e;">
+                <div class="modal-header">
+                    <h5 class="modal-title"><i class="fas fa-id-card"></i> Verificación KYC</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p class="text-muted">Compra de alto valor. Debes registrar tu documento y subir una copia.</p>
+                    <div class="mb-3">
+                        <label class="form-label">Tipo de documento</label>
+                        <select class="form-select" id="kycTipoDocumento">
+                            <option value="CC">Cédula</option>
+                            <option value="CE">Cédula de extranjería</option>
+                            <option value="PAS">Pasaporte</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Número de documento</label>
+                        <input type="text" class="form-control" id="kycNumeroDocumento" placeholder="Ingresa tu documento">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Documento de identidad</label>
+                        <input type="file" class="form-control" id="kycDocumento" accept=".pdf,.jpg,.jpeg,.png">
+                        <small class="text-muted">Formatos permitidos: PDF, JPG, PNG. Máximo 5MB.</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="button" class="btn btn-primary" onclick="enviarKYC()">Enviar KYC</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        const API_BASE = 'http://localhost:8000/api/index.php';
+        let usuarioActual = null;
+        let productosCache = {};
+        let productosLista = [];
+        let carrito = [];
+        let ordenes = [];
+        let saldo = 0;
+        let kycMontoPendiente = 0;
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const email = document.getElementById('email').value;
+            const password = document.getElementById('password').value;
+
+            // Simular login (en producción, validar contra la API)
+            usuarioActual = { email, id: 1, rol: 'cliente' };
+            document.getElementById('userEmail').textContent = email;
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('clientApp').classList.add('show');
+
+            cargarEstadoCliente();
+            cargarProductos();
+            renderOrdenes();
+            cargarKycEstado();
+        }
+
+        function handleLogout() {
+            if (confirm('¿Desea salir?')) {
+                usuarioActual = null;
+                document.getElementById('loginScreen').style.display = 'flex';
+                document.getElementById('clientApp').classList.remove('show');
+                document.getElementById('email').value = '';
+                document.getElementById('password').value = '';
+            }
+        }
+
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => tab.style.display = 'none');
+            document.querySelectorAll('.nav-item').forEach(link => link.classList.remove('active'));
+            document.getElementById(tabName).style.display = 'block';
+            event.target.closest('.nav-item').classList.add('active');
+
+            if (tabName === 'estado-kyc') {
+                cargarKycEstado();
+            }
+        }
+
+        async function llamarAPI(action, metodo = 'GET', data = null) {
+            try {
+                const opciones = {
+                    method: metodo,
+                    headers: { 'Content-Type': 'application/json' }
+                };
+                if (data) opciones.body = JSON.stringify(data);
+
+                const response = await fetch(`${API_BASE}?action=${action}`, opciones);
+                return await response.json();
+            } catch (error) {
+                console.error('Error:', error);
+                return { ok: false, error: error.message };
+            }
+        }
+
+        async function cargarProductos() {
+            const data = await llamarAPI('productos');
+            if (data.ok && data.data.length > 0) {
+                const grid = document.getElementById('productosGrid');
+                grid.innerHTML = '';
+                productosCache = {};
+
+                productosLista = data.data;
+                productosLista.forEach(producto => {
+                    productosCache[producto.id] = producto;
+                });
+
+                aplicarFiltros();
+            }
+        }
+
+        function renderProductos(lista) {
+            const grid = document.getElementById('productosGrid');
+            grid.innerHTML = '';
+
+            if (!lista.length) {
+                grid.innerHTML = '<div class="col-12 text-center text-muted">Sin productos para este filtro</div>';
+                return;
+            }
+
+            lista.forEach(producto => {
+                grid.innerHTML += `
+                    <div class="col-md-4 mb-4">
+                        <div class="product-card">
+                            <div class="product-image">
+                                <i class="fas fa-gem"></i>
+                            </div>
+                            <div class="product-info">
+                                <div class="product-name">${producto.nombre}</div>
+                                <p><small class="text-muted">${producto.material}</small></p>
+                                <div class="product-price">$${Number(producto.precio).toLocaleString()}</div>
+                                <p><small>Stock: ${producto.stock}</small></p>
+                                <button class="btn btn-primary btn-sm mt-2" onclick="agregarAlCarrito(${producto.id})">
+                                    <i class="fas fa-shopping-cart"></i> Agregar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+        }
+
+        function aplicarFiltros() {
+            const texto = document.getElementById('busquedaProducto').value.trim().toLowerCase();
+            const material = document.getElementById('filtroMaterial').value.trim().toLowerCase();
+
+            const filtrados = productosLista.filter(p => {
+                const nombre = (p.nombre || '').toLowerCase();
+                const mat = (p.material || '').toLowerCase();
+                const coincideTexto = !texto || nombre.includes(texto) || mat.includes(texto);
+                const coincideMaterial = !material || mat.includes(material);
+                return coincideTexto && coincideMaterial;
+            });
+
+            renderProductos(filtrados);
+        }
+
+        function agregarAlCarrito(productoId) {
+            const producto = productosCache[productoId];
+            if (!producto) {
+                alert('Producto no encontrado');
+                return;
+            }
+
+            const existente = carrito.find(item => item.id === productoId);
+            if (existente) {
+                existente.cantidad += 1;
+            } else {
+                carrito.push({
+                    id: producto.id,
+                    nombre: producto.nombre,
+                    precio: Number(producto.precio),
+                    cantidad: 1,
+                });
+            }
+
+            guardarEstadoCliente();
+            actualizarResumenCarrito();
+        }
+
+        function abrirCarrito() {
+            renderCarrito();
+            const modal = new bootstrap.Modal(document.getElementById('carritoModal'));
+            modal.show();
+        }
+
+        function renderCarrito() {
+            const contenedor = document.getElementById('carritoContenido');
+            if (carrito.length === 0) {
+                contenedor.innerHTML = '<p class="text-muted">Tu carrito está vacío.</p>';
+                document.getElementById('carritoTotal').textContent = '0';
+                return;
+            }
+
+            let total = 0;
+            contenedor.innerHTML = carrito.map(item => {
+                const subtotal = item.precio * item.cantidad;
+                total += subtotal;
+                return `
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <div>
+                            <strong>${item.nombre}</strong><br>
+                            <small>Cantidad: ${item.cantidad}</small>
+                        </div>
+                        <div>$${subtotal.toLocaleString()}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('carritoTotal').textContent = total.toLocaleString();
+        }
+
+        function actualizarResumenCarrito() {
+            const count = carrito.reduce((acc, item) => acc + item.cantidad, 0);
+            document.getElementById('cartCount').textContent = count;
+            document.getElementById('saldoCliente').textContent = saldo.toLocaleString();
+        }
+
+        async function simularPago() {
+            if (carrito.length === 0) {
+                alert('Tu carrito está vacío');
+                return;
+            }
+
+            if (!usuarioActual || !usuarioActual.id) {
+                alert('Debe iniciar sesión');
+                return;
+            }
+
+            const metodo = document.getElementById('metodoPago').value;
+            const items = carrito.map(item => ({
+                producto_id: item.id,
+                cantidad: item.cantidad,
+            }));
+
+            const response = await llamarAPI('pagos/simular', 'POST', {
+                usuario_id: usuarioActual.id,
+                metodo,
+                items,
+            });
+
+            if (!response.ok) {
+                if (response.requires_kyc) {
+                    kycMontoPendiente = response.total || 0;
+                    alert('Tu compra requiere verificación KYC.');
+                    abrirKycModal();
+                    return;
+                }
+                alert(response.error || 'No se pudo simular el pago');
+                return;
+            }
+
+            saldo = response.saldo_actual ?? saldo;
+            const nuevaOrden = {
+                id: response.pago_id,
+                fecha: new Date().toISOString().split('T')[0],
+                monto: response.total,
+                estado: response.estado,
+                items: carrito.map(item => ({ ...item })),
+                metodo,
+            };
+
+            ordenes.unshift(nuevaOrden);
+            carrito = [];
+            guardarEstadoCliente();
+            actualizarResumenCarrito();
+            renderOrdenes();
+            renderCarrito();
+            alert('Pago simulado con éxito. Orden creada.');
+        }
+
+        function renderOrdenes() {
+            const tbody = document.getElementById('ordenesTable');
+            if (ordenes.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="5" class="text-center text-muted">Sin órdenes aún</td></tr>';
+                return;
+            }
+
+            tbody.innerHTML = '';
+            ordenes.forEach(o => {
+                tbody.innerHTML += `
+                    <tr>
+                        <td>${o.id}</td>
+                        <td>${o.fecha}</td>
+                        <td>$${o.monto.toLocaleString()}</td>
+                        <td>${o.estado}</td>
+                        <td><button class="btn btn-sm btn-info">Ver</button></td>
+                    </tr>
+                `;
+            });
+        }
+
+        async function cargarEstadoCliente() {
+            const cacheCarrito = localStorage.getItem('luxor_carrito');
+            const cacheOrdenes = localStorage.getItem('luxor_ordenes');
+
+            carrito = cacheCarrito ? JSON.parse(cacheCarrito) : [];
+            ordenes = cacheOrdenes ? JSON.parse(cacheOrdenes) : [];
+
+            const clientes = await llamarAPI('clientes/listar');
+            if (clientes.ok && clientes.data.length > 0) {
+                const encontrado = clientes.data.find(c => c.email === usuarioActual.email);
+                const cliente = encontrado || clientes.data[0];
+                usuarioActual.id = cliente.id;
+                saldo = Number(cliente.saldo || 0);
+            } else {
+                saldo = 0;
+            }
+
+            actualizarResumenCarrito();
+        }
+
+        function guardarEstadoCliente() {
+            localStorage.setItem('luxor_carrito', JSON.stringify(carrito));
+            localStorage.setItem('luxor_ordenes', JSON.stringify(ordenes));
+        }
+
+        function abrirKycModal() {
+            const modal = new bootstrap.Modal(document.getElementById('kycModal'));
+            modal.show();
+        }
+
+        async function enviarKYC() {
+            if (!usuarioActual || !usuarioActual.id) {
+                alert('Debe iniciar sesión');
+                return;
+            }
+
+            const tipo = document.getElementById('kycTipoDocumento').value;
+            const numero = document.getElementById('kycNumeroDocumento').value.trim();
+            const archivo = document.getElementById('kycDocumento').files[0];
+
+            if (!numero) {
+                alert('Ingrese el número de documento');
+                return;
+            }
+
+            if (!archivo) {
+                alert('Seleccione un archivo de documento');
+                return;
+            }
+
+            const monto = kycMontoPendiente || 10000000;
+
+            // Crear FormData para enviar archivo
+            const formData = new FormData();
+            formData.append('usuario_id', usuarioActual.id);
+            formData.append('monto', monto);
+            formData.append('tipo_documento', tipo);
+            formData.append('numero_documento', numero);
+            formData.append('documento', archivo);
+
+            try {
+                const response = await fetch(`${API_BASE}?action=kyc/upload`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const result = await response.json();
+
+                if (!result.ok) {
+                    alert(result.error || 'No se pudo enviar KYC');
+                    return;
+                }
+
+                alert('Documento enviado correctamente. Estado: ' + result.estado);
+                kycMontoPendiente = 0;
+                cargarKycEstado();
+                bootstrap.Modal.getInstance(document.getElementById('kycModal')).hide();
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error al enviar el documento');
+            }
+        }
+        }
+
+        async function cargarKycEstado() {
+            if (!usuarioActual || !usuarioActual.id) {
+                return;
+            }
+
+            const response = await llamarAPI(`kyc/estado&usuario_id=${usuarioActual.id}`);
+            if (!response.ok) {
+                return;
+            }
+
+            const data = response.data;
+            if (!data) {
+                document.getElementById('kycStatus').textContent = 'Sin solicitud';
+                document.getElementById('kycDocumentos').textContent = 'No enviado';
+                document.getElementById('kycFecha').textContent = '--';
+                return;
+            }
+
+            document.getElementById('kycStatus').textContent = data.estado;
+            document.getElementById('kycDocumentos').textContent = data.documento_ruta ? 'Documento registrado' : 'Pendiente';
+            document.getElementById('kycFecha').textContent = data.actualizado_en || data.creado_en || '--';
+        }
+
+        function subirDocumento() {
+            abrirKycModal();
+        }
+
+        // Cargar contenido al iniciar
+        window.addEventListener('load', () => {
+            // Demo: mostrar login
+        });
+    </script>
+</body>
+</html>

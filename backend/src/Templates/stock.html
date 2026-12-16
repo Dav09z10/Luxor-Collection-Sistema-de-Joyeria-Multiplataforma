@@ -1,0 +1,14 @@
+<!-- Plantilla de correo que Notificador completa al reportar inventario bajo al administrador. -->
+<div style="font-family: sans-serif; max-width: 600px; margin: auto; border: 1px solid #ddd; border-top: 4px solid #dc3545;">
+    <div style="padding: 20px;">
+        <h2 style="color: #dc3545;">⚠️ Alerta de Inventario Crítico</h2>
+        <p>Atención Administrador,</p>
+        <p>El siguiente producto ha alcanzado su límite mínimo de inventario:</p>
+        <ul>
+            <li><strong>SKU:</strong> {{sku_producto}}</li>
+            <li><strong>Producto:</strong> {{nombre_producto}}</li>
+            <li><strong>Stock Actual:</strong> <span style="color: red; font-weight: bold;">{{stock_actual}}</span> unidades</li>
+        </ul>
+        <p>Por favor, gestiona el reabastecimiento lo antes posible.</p>
+    </div>
+</div>

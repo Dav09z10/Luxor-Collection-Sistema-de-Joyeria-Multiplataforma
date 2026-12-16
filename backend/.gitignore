@@ -1,0 +1,29 @@
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# PHP
+*.log
+error_log
+Thumbs.db
+/vendor/
+
+# Configuración local
+config/database.php.local
+.env
+.env.local
+storage/logs/
+storage/app/kyc/
+storage/app/temp/
+storage/app/guias/
+public/api/storage/checklists/
+storage/tessdata/
+
+# Caché
+cache/
+tmp/
+storage/cache/

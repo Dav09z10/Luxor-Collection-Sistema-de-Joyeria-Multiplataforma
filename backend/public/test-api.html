@@ -1,0 +1,142 @@
+<!-- Herramienta manual de diagnóstico HTTP para desarrollo; no es una pantalla de producción. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test API Luxor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #1a1a1a;
+            color: #f5f0e6;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .test-box {
+            background: #2a2a2a;
+            border: 2px solid #d4af37;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 8px;
+        }
+        button {
+            background: #d4af37;
+            color: #1a1a1a;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+        button:hover {
+            background: #b8922e;
+        }
+        pre {
+            background: #1a1a1a;
+            padding: 15px;
+            border-radius: 4px;
+            overflow-x: auto;
+        }
+        .success {
+            color: #00ff00;
+        }
+        .error {
+            color: #ff0000;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✨ Test API Luxor Collection</h1>
+        
+        <div class="test-box">
+            <h2>1. Test Productos</h2>
+            <button onclick="testProductos()">Probar GET Productos</button>
+            <pre id="resultado-productos"></pre>
+        </div>
+
+        <div class="test-box">
+            <h2>2. Test COD Validation</h2>
+            <button onclick="testCOD()">Probar Validación COD</button>
+            <pre id="resultado-cod"></pre>
+        </div>
+
+        <div class="test-box">
+            <h2>3. Test KYC Estado</h2>
+            <button onclick="testKYC()">Probar KYC Estado</button>
+            <pre id="resultado-kyc"></pre>
+        </div>
+
+        <div class="test-box">
+            <h2>4. Estado General</h2>
+            <button onclick="testStatus()">Verificar Status API</button>
+            <pre id="resultado-status"></pre>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8000/api/index.php';
+
+        async function testProductos() {
+            try {
+                const response = await fetch(`${API_BASE}?action=productos`);
+                const data = await response.json();
+                document.getElementById('resultado-productos').innerHTML = 
+                    '<span class="success">✓ OK</span>\n' + JSON.stringify(data, null, 2);
+            } catch (e) {
+                document.getElementById('resultado-productos').innerHTML = 
+                    '<span class="error">✗ ERROR: ' + e.message + '</span>';
+            }
+        }
+
+        async function testCOD() {
+            try {
+                const response = await fetch(`${API_BASE}?action=validaciones/cod`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ ciudad: 'bogota' })
+                });
+                const data = await response.json();
+                document.getElementById('resultado-cod').innerHTML = 
+                    '<span class="success">✓ OK</span>\n' + JSON.stringify(data, null, 2);
+            } catch (e) {
+                document.getElementById('resultado-cod').innerHTML = 
+                    '<span class="error">✗ ERROR: ' + e.message + '</span>';
+            }
+        }
+
+        async function testKYC() {
+            try {
+                const response = await fetch(`${API_BASE}?action=kyc/estado&usuario_id=1`);
+                const data = await response.json();
+                document.getElementById('resultado-kyc').innerHTML = 
+                    '<span class="success">✓ OK</span>\n' + JSON.stringify(data, null, 2);
+            } catch (e) {
+                document.getElementById('resultado-kyc').innerHTML = 
+                    '<span class="error">✗ ERROR: ' + e.message + '</span>';
+            }
+        }
+
+        async function testStatus() {
+            try {
+                const response = await fetch(`${API_BASE}?action=health`);
+                const data = await response.json();
+                document.getElementById('resultado-status').innerHTML = 
+                    '<span class="success">✓ API FUNCIONANDO</span>\n' + JSON.stringify(data, null, 2);
+            } catch (e) {
+                document.getElementById('resultado-status').innerHTML = 
+                    '<span class="error">✗ API NO RESPONDE: ' + e.message + '</span>';
+            }
+        }
+
+        // Test automático al cargar
+        window.onload = () => {
+            setTimeout(testStatus, 500);
+        };
+    </script>
+</body>
+</html>

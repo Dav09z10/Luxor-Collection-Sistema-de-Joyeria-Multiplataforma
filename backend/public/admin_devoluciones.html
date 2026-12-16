@@ -1,0 +1,417 @@
+<!-- Panel administrativo heredado para consultar y gestionar solicitudes de devolución. -->
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel Devoluciones - Administración</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+            background: #f1f5f9;
+            padding: 24px;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        h1 {
+            font-size: 1.875rem;
+            color: #0f172a;
+            margin-bottom: 8px;
+        }
+        .subtitle {
+            color: #475569;
+            margin-bottom: 24px;
+            padding-bottom: 16px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+        .filtros {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+        .filtro-btn {
+            padding: 8px 20px;
+            background: white;
+            border: 1px solid #cbd5e1;
+            border-radius: 9999px;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.2s;
+            color: #334155;
+        }
+        .filtro-btn:hover {
+            background: #f8fafc;
+            border-color: #94a3b8;
+        }
+        .filtro-btn.activo {
+            background: #3b82f6;
+            color: white;
+            border-color: #3b82f6;
+        }
+        .solicitud {
+            background: white;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 16px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            transition: box-shadow 0.2s;
+            border-left: 4px solid #cbd5e1;
+        }
+        .solicitud:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        .solicitud.pendiente { border-left-color: #f59e0b; }
+        .solicitud.aprobado { border-left-color: #10b981; }
+        .solicitud.rechazado { border-left-color: #ef4444; }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .info-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: #64748b;
+        }
+        .info-value {
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 500;
+            word-break: break-all;
+        }
+        .defecto-si {
+            color: #dc2626;
+            font-weight: 600;
+        }
+        .defecto-no {
+            color: #64748b;
+        }
+        .estado {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 9999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+        .estado-pendiente { background: #fef3c7; color: #92400e; }
+        .estado-aprobado { background: #d1fae5; color: #065f46; }
+        .estado-rechazado { background: #fee2e2; color: #991b1b; }
+        .acciones {
+            margin-top: 16px;
+            padding-top: 16px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+        }
+        .razon-input {
+            flex: 1;
+            min-width: 200px;
+            padding: 8px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .razon-input:focus {
+            border-color: #3b82f6;
+            ring: 2px solid #3b82f6;
+        }
+        .razon-input::placeholder {
+            color: #94a3b8;
+        }
+        .btn {
+            padding: 8px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-aprobar {
+            background: #10b981;
+            color: white;
+        }
+        .btn-aprobar:hover {
+            background: #059669;
+            transform: translateY(-1px);
+        }
+        .btn-rechazar {
+            background: #ef4444;
+            color: white;
+        }
+        .btn-rechazar:hover {
+            background: #dc2626;
+            transform: translateY(-1px);
+        }
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .mensaje {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            padding: 12px 20px;
+            border-radius: 12px;
+            font-weight: 500;
+            z-index: 1000;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .mensaje-exito {
+            background: #10b981;
+            color: white;
+        }
+        .mensaje-error {
+            background: #ef4444;
+            color: white;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+        }
+        .sin-resultados {
+            text-align: center;
+            padding: 60px;
+            color: #64748b;
+            background: white;
+            border-radius: 16px;
+        }
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @media (max-width: 640px) {
+            body { padding: 16px; }
+            .acciones { flex-direction: column; align-items: stretch; }
+            .razon-input { width: 100%; }
+            .btn { text-align: center; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>📦 Panel Devoluciones</h1>
+    <div class="subtitle">Gestión de solicitudes de devolución de productos</div>
+
+    <div class="filtros">
+        <button class="filtro-btn activo" data-filtro="todos">📊 Todos</button>
+        <button class="filtro-btn" data-filtro="pendiente">⏳ Pendientes</button>
+        <button class="filtro-btn" data-filtro="aprobado">✅ Aprobados</button>
+        <button class="filtro-btn" data-filtro="rechazado">❌ Rechazados</button>
+    </div>
+
+    <div id="listado"></div>
+</div>
+
+<script>
+    let todasSolicitudes = [];
+    let filtroActual = 'todos';
+
+    function mostrarMensaje(mensaje, tipo) {
+        const div = document.createElement('div');
+        div.className = `mensaje mensaje-${tipo}`;
+        div.textContent = mensaje;
+        document.body.appendChild(div);
+        setTimeout(() => div.remove(), 3000);
+    }
+
+    function cargarSolicitudes() {
+        const listadoDiv = document.getElementById('listado');
+        listadoDiv.innerHTML = '<div class="loading">⏳ Cargando solicitudes...</div>';
+
+        fetch('/api/devoluciones/listar.php')
+            .then(res => res.json())
+            .then(data => {
+                if (data.error) throw new Error(data.error);
+                todasSolicitudes = Array.isArray(data) ? data : [];
+                renderizarSolicitudes();
+            })
+            .catch(error => {
+                console.error('Error:', error);
+                listadoDiv.innerHTML = '<div class="sin-resultados">❌ Error al cargar las solicitudes. Verifique el servidor.</div>';
+                mostrarMensaje('Error al cargar solicitudes', 'error');
+            });
+    }
+
+    function renderizarSolicitudes() {
+        const filtradas = filtroActual === 'todos'
+            ? todasSolicitudes
+            : todasSolicitudes.filter(s => s.estado === filtroActual);
+
+        const listadoDiv = document.getElementById('listado');
+
+        if (filtradas.length === 0) {
+            listadoDiv.innerHTML = '<div class="sin-resultados">📭 No hay solicitudes para mostrar</div>';
+            return;
+        }
+
+        let html = '';
+        filtradas.forEach(s => {
+            const puedeModificar = s.estado === 'pendiente';
+            const fecha = s.creado_en ? new Date(s.creado_en).toLocaleString('es-ES') : 'No disponible';
+            const esDefecto = s.es_defecto == 1;
+            
+            const defectoTexto = esDefecto 
+                ? '<span class="defecto-si">✅ Sí, producto con defecto</span>' 
+                : '<span class="defecto-no">❌ No, cambio de opinión</span>';
+
+            html += `
+                <div class="solicitud ${s.estado}" data-id="${s.id}">
+                    <div class="info-grid">
+                        <div class="info-item">
+                            <span class="info-label">ID Solicitud</span>
+                            <span class="info-value">#${s.id}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Orden ID</span>
+                            <span class="info-value">#${s.orden_id}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Usuario</span>
+                            <span class="info-value">${s.usuario_nombre || 'N/A'}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Producto</span>
+                            <span class="info-value">${s.producto_nombre || 'N/A'}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Motivo</span>
+                            <span class="info-value">${escapeHtml(s.motivo || 'No especificado')}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">¿Defecto de fábrica?</span>
+                            <span class="info-value">${defectoTexto}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Fecha solicitud</span>
+                            <span class="info-value">${fecha}</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="info-label">Estado</span>
+                            <span class="estado estado-${s.estado}">${s.estado || 'Pendiente'}</span>
+                        </div>
+                        ${s.razon_rechazo ? `
+                        <div class="info-item">
+                            <span class="info-label">Razón rechazo</span>
+                            <span class="info-value">${escapeHtml(s.razon_rechazo)}</span>
+                        </div>
+                        ` : ''}
+                    </div>
+                    
+                    ${puedeModificar ? `
+                        <div class="acciones">
+                            <input type="text" 
+                                   id="razon_${s.id}" 
+                                   class="razon-input" 
+                                   placeholder="Motivo de rechazo (obligatorio para rechazar)">
+                            <button class="btn btn-aprobar" onclick="gestionar(${s.id}, 'aprobado')">✅ Aprobar</button>
+                            <button class="btn btn-rechazar" onclick="gestionar(${s.id}, 'rechazado')">❌ Rechazar</button>
+                        </div>
+                    ` : `
+                        <div class="acciones">
+                            <span style="color: #64748b; font-size: 0.875rem;">
+                                ${s.estado === 'aprobado' ? '✅ Solicitud aprobada' : '❌ Solicitud rechazada'}
+                            </span>
+                        </div>
+                    `}
+                </div>
+            `;
+        });
+        listadoDiv.innerHTML = html;
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    function gestionar(id, estado) {
+        let razon = '';
+        
+        if (estado === 'rechazado') {
+            const razonInput = document.getElementById(`razon_${id}`);
+            razon = razonInput ? razonInput.value.trim() : '';
+            
+            if (!razon) {
+                razon = prompt('⚠️ Ingrese el motivo del rechazo:');
+                if (!razon) return;
+            }
+        }
+        
+        const confirmacion = estado === 'aprobado' 
+            ? `¿Aprobar la solicitud #${id}?`
+            : `¿Rechazar la solicitud #${id}?\nMotivo: ${razon}`;
+        
+        if (!confirm(confirmacion)) return;
+
+        const btn = event.target;
+        btn.disabled = true;
+        btn.textContent = '⏳ Procesando...';
+
+        const formData = new URLSearchParams();
+        formData.append('id', id);
+        formData.append('estado', estado);
+        if (razon) formData.append('razon_rechazo', razon);
+
+        fetch('/api/devoluciones/gestionar.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: formData
+        })
+        .then(res => res.json())
+        .then(data => {
+            if (data.ok) {
+                mostrarMensaje(data.mensaje, 'exito');
+                cargarSolicitudes();
+            } else {
+                throw new Error(data.error || 'Error al procesar');
+            }
+        })
+        .catch(error => {
+            mostrarMensaje(`❌ Error: ${error.message}`, 'error');
+            btn.disabled = false;
+            btn.textContent = estado === 'aprobado' ? '✅ Aprobar' : '❌ Rechazar';
+        });
+    }
+
+    // Filtros
+    document.querySelectorAll('.filtro-btn').forEach(btn => {
+        btn.addEventListener('click', function() {
+            document.querySelectorAll('.filtro-btn').forEach(b => b.classList.remove('activo'));
+            this.classList.add('activo');
+            filtroActual = this.dataset.filtro;
+            renderizarSolicitudes();
+        });
+    });
+
+    cargarSolicitudes();
+</script>
+</body>
+</html>

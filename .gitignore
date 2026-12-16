@@ -1,0 +1,56 @@
+# Environment files and local secrets
+.env
+.env.*
+!.env.example
+.envrc
+.npmrc
+!.npmrc.example
+*.pem
+*.key
+*.p8
+*.p12
+*.pfx
+*.jks
+*.mobileprovision
+
+# Dependencies, generated output, and local tooling
+**/node_modules/
+**/vendor/
+**/dist/
+**/build/
+**/coverage/
+**/.expo/
+**/.next/
+**/web-build/
+**/.idea/
+**/.DS_Store
+**/Thumbs.db
+/.github/modernize/.runtime/
+*.log
+npm-debug.log*
+
+# Local database exports and application data. Re-include a reviewed migration explicitly if needed.
+*.sql
+!/backend/luxor_collection_schema.sql
+*.sqlite
+*.sqlite3
+*.db
+*.dump
+*.sql.gz
+/backend/storage/
+/backend/public/storage/
+
+# Local notes, test artifacts, and sensitive documents
+/CREDENCIALES_Y_PRUEBAS.md
+/DOCUMENTACION_SPRINTS.md
+/luxor-comprobante-1026.txt
+/test-setup.html
+/movil/Informe_Final_Luxor_Collection_con_Pruebas_y_mejoras.pdf
+/backend/ARQUITECTURA_COMPLETA.md
+/backend/GUIA_RAPIDA_HTML.md
+/backend/IMPLEMENTACION_COMPLETA.md
+/backend/RESUMEN_EJECUTIVO.md
+/backend/public/APPS_WEB.md
+/backend/reuerimientos.txt
+/backend/sp9-10.txt
+/backend/test_*.php

@@ -1,0 +1,22 @@
+version: '3.8'
+
+services:
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: luxor-mailpit
+    ports:
+      - "1025:1025"    # SMTP server
+      - "8025:8025"    # Web UI
+    environment:
+      - MP_SMTP_AUTH=0
+    volumes:
+      - mailpit_data:/data
+    networks:
+      - luxor-network
+
+volumes:
+  mailpit_data:
+
+networks:
+  luxor-network:
+    driver: bridge

@@ -1,0 +1,22 @@
+0 2 * * * php jobs/actualizar_precios_trm.php
+
+
+
+¿Qué es el CRON?
+
+Un cron es una tarea automática programada en el servidor.
+
+Sirve para ejecutar cosas sin intervención humana, por ejemplo:
+
+Actualizar precios
+
+Enviar correos
+
+Limpiar datos
+
+“Ejecutar el script todos los días a las 2:00 AM”
+
+“Se documenta una tarea cron que ejecuta la actualización de precios diariamente a las 2 AM. 
+Esto permite automatizar el proceso en producción sin intervención manual.”
+
+tener en cuenta que cuando este en produccion todo este texto debe quitarse dejando solo la primera linea.
